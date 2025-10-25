@@ -1,8 +1,17 @@
+"use client";
+
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Building } from 'lucide-react';
 import AuthForm from '@/components/auth/AuthForm';
 
 export default function SignupPage() {
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   return (
     <div className="container flex h-[calc(100vh-8rem)] items-center justify-center py-12">
       <div className="mx-auto grid w-[350px] gap-6">
@@ -15,7 +24,7 @@ export default function SignupPage() {
             Create an account to start improving your city
           </p>
         </div>
-        <AuthForm mode="signup" />
+        {isClient ? <AuthForm mode="signup" /> : null}
         <div className="mt-4 text-center text-sm">
           Already have an account?{" "}
           <Link href="/login" className="underline text-primary">
