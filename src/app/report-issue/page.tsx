@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/hooks/use-auth';
+import { useUser, useFirestore, useFirebaseApp } from '@/firebase';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -17,6 +17,8 @@ import { addComplaint } from '@/services/complaint-service';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Upload } from 'lucide-react';
 import Image from 'next/image';
+import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
+
 
 const formSchema = z.object({
   title: z.string().min(5, 'Title must be at least 5 characters.'),
@@ -29,11 +31,14 @@ const formSchema = z.object({
 });
 
 export default function ReportIssuePage() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, isUserLoading } } from useUser();
   const router = useRouter();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const firestore = useFirestore();
+  const firebaseApp = useFirebaseApp();
+  const storage = getStorage(firebaseApp);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -45,10 +50,10 @@ export default function ReportIssuePage() {
   });
 
   useEffect(() => {
-    if (!authLoading && !user) {
+    if (!isUserLoading && !user) {
       router.push('/login');
     }
-  }, [user, authLoading, router]);
+  }, [user, isUserLoading, router]);
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     if (!user) {
@@ -57,29 +62,36 @@ export default function ReportIssuePage() {
     }
     setIsSubmitting(true);
     try {
+      let imageUrl = '';
+      if (values.image) {
+        const imageRef = ref(storage, `complaints/${user.uid}/${Date.now()}_${values.image.name}`);
+        await uploadBytes(imageRef, values.image);
+        imageUrl = await getDownloadURL(imageRef);
+      }
+
       const newComplaintData: Omit<Complaint, 'id' | 'createdAt' | 'updatedAt' | 'status'> = {
         userId: user.uid,
         title: values.title,
         description: values.description,
         location: values.location,
-        // In a real app, upload image to Firebase Storage and get URL
-        imageUrl: URL.createObjectURL(values.image),
+        imageUrl: imageUrl,
         imageHint: 'custom upload',
         user: {
             displayName: user.displayName,
             photoURL: user.photoURL,
         }
       };
-      await addComplaint(newComplaintData);
+      await addComplaint(firestore, newComplaintData);
       toast({ title: 'Success!', description: 'Your report has been submitted.' });
       router.push('/dashboard');
     } catch (error) {
+        console.error(error);
       toast({ variant: 'destructive', title: 'Submission Error', description: 'Could not submit your report.' });
       setIsSubmitting(false);
     }
   };
 
-  if (authLoading || !user) {
+  if (isUserLoading || !user) {
     return (
       <div className="flex h-screen items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />

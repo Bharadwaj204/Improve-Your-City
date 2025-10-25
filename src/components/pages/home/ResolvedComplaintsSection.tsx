@@ -3,12 +3,28 @@
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import type { Complaint } from '@/types';
 import ComplaintCard from '@/components/ComplaintCard';
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface ResolvedComplaintsSectionProps {
   complaints: Complaint[];
+  isLoading: boolean;
 }
 
-export default function ResolvedComplaintsSection({ complaints }: ResolvedComplaintsSectionProps) {
+const ResolvedComplaintsSkeleton = () => (
+  <div className="flex space-x-4">
+      {[...Array(3)].map((_, i) => (
+        <div key={i} className="flex flex-col space-y-3 md:basis-1/2 lg:basis-1/3 p-1">
+          <Skeleton className="h-[200px] w-full rounded-xl" />
+          <div className="space-y-2">
+            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="h-4 w-1/2" />
+          </div>
+        </div>
+      ))}
+  </div>
+)
+
+export default function ResolvedComplaintsSection({ complaints, isLoading }: ResolvedComplaintsSectionProps) {
   return (
     <section id="resolved-complaints" className="py-16 sm:py-24 bg-card">
       <div className="container mx-auto">
@@ -19,7 +35,9 @@ export default function ResolvedComplaintsSection({ complaints }: ResolvedCompla
           </p>
         </div>
         
-        {complaints.length > 0 ? (
+        {isLoading ? (
+          <ResolvedComplaintsSkeleton />
+        ) : complaints.length > 0 ? (
           <Carousel
             opts={{
               align: "start",

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { Building, LogOut, Menu, User, Wrench } from 'lucide-react';
-import { useAuth } from '@/hooks/use-auth';
+import { useUser, useAuth } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -16,6 +16,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Sheet, SheetContent, SheetTrigger } from '../ui/sheet';
 import React from 'react';
 import { useRouter } from 'next/navigation';
+import { Skeleton } from '../ui/skeleton';
 
 const NavLink = ({ href, children }: { href: string, children: React.ReactNode }) => (
   <Link href={href} className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary">
@@ -24,12 +25,24 @@ const NavLink = ({ href, children }: { href: string, children: React.ReactNode }
 );
 
 export default function Header() {
-  const { user, signOut, loading } = useAuth();
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
   const router = useRouter();
   const [isSheetOpen, setSheetOpen] = React.useState(false);
+  const [isAdmin, setIsAdmin] = React.useState(false);
+
+  React.useEffect(() => {
+    if (user) {
+      user.getIdTokenResult().then(idTokenResult => {
+        setIsAdmin(!!idTokenResult.claims.admin);
+      });
+    } else {
+      setIsAdmin(false);
+    }
+  }, [user]);
 
   const handleSignOut = async () => {
-    await signOut();
+    await auth.signOut();
     router.push('/');
   };
 
@@ -38,7 +51,7 @@ export default function Header() {
       {user && (
         <>
           <NavLink href="/dashboard">My Reports</NavLink>
-          {user.role === 'admin' && <NavLink href="/admin">Admin Dashboard</NavLink>}
+          {isAdmin && <NavLink href="/admin">Admin Dashboard</NavLink>}
         </>
       )}
     </>
@@ -55,8 +68,8 @@ export default function Header() {
           <NavLinks />
         </nav>
         <div className="flex flex-1 items-center justify-end space-x-4">
-          {loading ? (
-             <div className="h-10 w-24 animate-pulse rounded-md bg-muted" />
+          {isUserLoading ? (
+             <Skeleton className="h-10 w-24" />
           ) : user ? (
             <>
               <Button onClick={() => router.push('/report-issue')}>
@@ -85,7 +98,7 @@ export default function Header() {
                     <Wrench className="mr-2 h-4 w-4" />
                     <span>My Reports</span>
                   </DropdownMenuItem>
-                  {user.role === 'admin' && (
+                  {isAdmin && (
                     <DropdownMenuItem onClick={() => router.push('/admin')}>
                       <User className="mr-2 h-4 w-4" />
                       <span>Admin</span>
@@ -124,11 +137,11 @@ export default function Header() {
                         {user && (
                             <>
                                 <Link href="/dashboard" className="text-muted-foreground hover:text-primary" onClick={() => setSheetOpen(false)}>My Reports</Link>
-                                {user.role === 'admin' && <Link href="/admin" className="text-muted-foreground hover:text-primary" onClick={() => setSheetOpen(false)}>Admin Dashboard</Link>}
+                                {isAdmin && <Link href="/admin" className="text-muted-foreground hover:text-primary" onClick={() => setSheetOpen(false)}>Admin Dashboard</Link>}
                                 <hr className="my-2"/>
                             </>
                         )}
-                        {!user && !loading && (
+                        {!user && !isUserLoading && (
                             <>
                                 <Button variant="ghost" onClick={() => {router.push('/login'); setSheetOpen(false);}}>Login</Button>
                                 <Button onClick={() => {router.push('/signup'); setSheetOpen(false)}}>Sign Up</Button>

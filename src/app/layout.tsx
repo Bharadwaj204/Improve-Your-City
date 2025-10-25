@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
-import { AuthProvider } from '@/components/providers/auth-provider';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { MapProvider } from '@/components/providers/map-provider';
 import Chatbot from '@/components/chatbot/Chatbot';
+import { FirebaseClientProvider } from '@/firebase';
 
 export const metadata: Metadata = {
   title: 'CivicReporter',
@@ -25,8 +25,8 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased">
-        <MapProvider>
-          <AuthProvider>
+        <FirebaseClientProvider>
+          <MapProvider>
             <div className="flex flex-col min-h-screen">
               <Header />
               <main className="flex-grow">
@@ -36,8 +36,8 @@ export default function RootLayout({
             </div>
             <Chatbot />
             <Toaster />
-          </AuthProvider>
-        </MapProvider>
+          </MapProvider>
+        </FirebaseClientProvider>
       </body>
     </html>
   );

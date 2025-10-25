@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/hooks/use-auth';
-import { getComplaintsByUserId } from '@/services/complaint-service';
+import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import type { Complaint } from '@/types';
 import ComplaintCard from '@/components/ComplaintCard';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
+import { collection, query, where } from 'firebase/firestore';
 
 const DashboardSkeleton = () => (
   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -26,27 +26,26 @@ const DashboardSkeleton = () => (
 
 
 export default function DashboardPage() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, isUserLoading } = useUser();
   const router = useRouter();
-  const [complaints, setComplaints] = useState<Complaint[]>([]);
-  const [loading, setLoading] = useState(true);
+  const firestore = useFirestore();
+
+  const complaintsQuery = useMemoFirebase(() => {
+    if (!firestore || !user?.uid) return null;
+    return query(collection(firestore, 'public_complaints'), where('userId', '==', user.uid));
+  }, [firestore, user?.uid]);
+
+  const { data: complaints, isLoading: complaintsLoading } = useCollection<Complaint>(complaintsQuery);
 
   useEffect(() => {
-    if (!authLoading && !user) {
+    if (!isUserLoading && !user) {
       router.push('/login');
     }
-  }, [user, authLoading, router]);
+  }, [user, isUserLoading, router]);
 
-  useEffect(() => {
-    if (user) {
-      setLoading(true);
-      getComplaintsByUserId(user.uid)
-        .then(setComplaints)
-        .finally(() => setLoading(false));
-    }
-  }, [user]);
+  const loading = complaintsLoading || isUserLoading;
 
-  if (authLoading || !user) {
+  if (isUserLoading || !user) {
     return (
       <div className="container py-12">
         <DashboardSkeleton />
@@ -69,7 +68,7 @@ export default function DashboardPage() {
 
       {loading ? (
         <DashboardSkeleton />
-      ) : complaints.length > 0 ? (
+      ) : complaints && complaints.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {complaints.map(complaint => (
             <ComplaintCard key={complaint.id} complaint={complaint} />

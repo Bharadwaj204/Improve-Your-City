@@ -3,7 +3,7 @@ export type User = {
   email: string | null;
   displayName: string | null;
   photoURL: string | null;
-  role: 'user' | 'admin';
+  // Admin role will be handled via custom claims
 };
 
 export type Complaint = {

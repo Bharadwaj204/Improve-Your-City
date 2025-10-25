@@ -1,78 +1,59 @@
-"use client";
+'use server';
+/**
+ * @fileOverview A chatbot that answers questions about the status of a complaint.
+ *
+ * - complaintStatusChatbot - A function that handles the chatbot conversation.
+ * - ComplaintStatusChatbotInput - The input type for the complaintStatusChatbot function.
+ * - ComplaintStatusChatbotOutput - The return type for the complaintStatusChatbot function.
+ */
 
-import React, { createContext, useState, useEffect, ReactNode } from 'react';
-import type { User } from '@/types';
+import {ai} from '@/ai/genkit';
+import {z} from 'genkit';
+import { findComplaintById } from '@/services/complaint-service';
+import { initializeFirebase } from '@/firebase';
 
-// Mock users for demonstration
-const mockUsers = {
-  'user@example.com': { uid: 'user123', email: 'user@example.com', displayName: 'John Doe', photoURL: 'https://i.pravatar.cc/150?u=user123', role: 'user' },
-  'admin@example.com': { uid: 'admin456', email: 'admin@example.com', displayName: 'Jane Admin', photoURL: 'https://i.pravatar.cc/150?u=admin456', role: 'admin' },
-};
+const ComplaintStatusChatbotInputSchema = z.object({
+  complaintId: z.string().describe('The ID of the complaint to check.'),
+});
+export type ComplaintStatusChatbotInput = z.infer<typeof ComplaintStatusChatbotInputSchema>;
 
-interface AuthContextType {
-  user: User | null;
-  loading: boolean;
-  signIn: (email: string) => Promise<User | null>;
-  signOut: () => Promise<void>;
+const ComplaintStatusChatbotOutputSchema = z.object({
+  status: z.string().describe('The current status of the complaint.'),
+  resolutionNotes: z.string().describe('Any resolution notes for the complaint.'),
+});
+export type ComplaintStatusChatbotOutput = z.infer<typeof ComplaintStatusChatbotOutputSchema>;
+
+export async function complaintStatusChatbot(input: ComplaintStatusChatbotInput): Promise<ComplaintStatusChatbotOutput> {
+  return complaintStatusChatbotFlow(input);
 }
 
-export const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const prompt = ai.definePrompt({
+  name: 'complaintStatusChatbotPrompt',
+  input: {schema: ComplaintStatusChatbotInputSchema},
+  output: {schema: ComplaintStatusChatbotOutputSchema},
+  prompt: `You are a chatbot that answers questions about the status of a complaint.
+  Use the provided complaint ID to look up the complaint in the database and return the status and resolution notes.
 
-export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  Complaint ID: {{{complaintId}}}
+  `,
+});
 
-  useEffect(() => {
-    // Simulate checking for an existing session
-    try {
-      const storedUser = localStorage.getItem('currentUser');
-      if (storedUser) {
-        setUser(JSON.parse(storedUser));
-      }
-    } catch (error) {
-      console.error("Could not parse user from localStorage", error);
-      localStorage.removeItem('currentUser');
-    } finally {
-      setLoading(false);
+const complaintStatusChatbotFlow = ai.defineFlow(
+  {
+    name: 'complaintStatusChatbotFlow',
+    inputSchema: ComplaintStatusChatbotInputSchema,
+    outputSchema: ComplaintStatusChatbotOutputSchema,
+  },
+  async input => {
+    const { firestore } = initializeFirebase();
+    const complaint = await findComplaintById(firestore, input.complaintId);
+    if (!complaint) {
+      throw new Error(`Complaint with id ${input.complaintId} not found.`);
     }
-  }, []);
 
-  const signIn = async (email: string): Promise<User | null> => {
-    setLoading(true);
-    // Simulate API call
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        const foundUser = mockUsers[email as keyof typeof mockUsers];
-        if (foundUser) {
-          setUser(foundUser);
-          localStorage.setItem('currentUser', JSON.stringify(foundUser));
-          resolve(foundUser);
-        } else {
-          resolve(null);
-        }
-        setLoading(false);
-      }, 1000);
-    });
-  };
-
-  const signOut = async () => {
-    setLoading(true);
-    // Simulate API call
-    return new Promise<void>((resolve) => {
-      setTimeout(() => {
-        setUser(null);
-        localStorage.removeItem('currentUser');
-        setLoading(false);
-        resolve();
-      }, 500);
-    });
-  };
-
-  const value = { user, loading, signIn, signOut };
-
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
-};
+    return {
+      status: complaint.status,
+      resolutionNotes: complaint.resolutionNotes || 'No resolution notes available.',
+    };
+  }
+);

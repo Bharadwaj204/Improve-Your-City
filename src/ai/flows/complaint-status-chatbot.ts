@@ -10,6 +10,7 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import { findComplaintById } from '@/services/complaint-service';
+import { initializeFirebase } from '@/firebase';
 
 const ComplaintStatusChatbotInputSchema = z.object({
   complaintId: z.string().describe('The ID of the complaint to check.'),
@@ -44,13 +45,12 @@ const complaintStatusChatbotFlow = ai.defineFlow(
     outputSchema: ComplaintStatusChatbotOutputSchema,
   },
   async input => {
-    // Call service to fetch complaint by id.
-    const complaint = await findComplaintById(input.complaintId);
+    const { firestore } = initializeFirebase();
+    const complaint = await findComplaintById(firestore, input.complaintId);
     if (!complaint) {
       throw new Error(`Complaint with id ${input.complaintId} not found.`);
     }
 
-    // Return the status and resolution notes in the desired format.
     return {
       status: complaint.status,
       resolutionNotes: complaint.resolutionNotes || 'No resolution notes available.',
