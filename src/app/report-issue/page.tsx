@@ -31,7 +31,7 @@ const formSchema = z.object({
 });
 
 export default function ReportIssuePage() {
-  const { user, isUserLoading } } from useUser();
+  const { user, isUserLoading } = useUser();
   const router = useRouter();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
