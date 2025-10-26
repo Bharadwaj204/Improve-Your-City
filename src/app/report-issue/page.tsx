@@ -47,6 +47,7 @@ export default function ReportIssuePage() {
       title: '',
       description: '',
       location: { lat: 40.7128, lng: -74.0060 }, // Default to NYC
+      image: new File([], ""),
     },
   });
 
