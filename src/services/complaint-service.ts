@@ -12,7 +12,6 @@ import {
   Firestore,
   orderBy,
 } from 'firebase/firestore';
-import { updateDocumentNonBlocking } from '@/firebase';
 
 export async function findComplaintById(firestore: Firestore, id: string): Promise<Complaint | undefined> {
   const docRef = doc(firestore, 'public_complaints', id);
@@ -45,6 +44,9 @@ export async function addComplaint(firestore: Firestore, complaintData: Omit<Com
 
 
 export async function updateComplaintStatus(firestore: Firestore, id: string, status: Complaint['status'], resolutionNotes?: string) {
+    if (!firestore) {
+      throw new Error("Firestore is not initialized");
+    }
     const docRef = doc(firestore, 'public_complaints', id);
     const updateData: any = {
         status,
@@ -53,7 +55,7 @@ export async function updateComplaintStatus(firestore: Firestore, id: string, st
     if (resolutionNotes) {
         updateData.resolutionNotes = resolutionNotes;
     }
-    updateDocumentNonBlocking(docRef, updateData);
+    await updateDoc(docRef, updateData);
 }
 
 export async function getResolvedComplaints(firestore: Firestore): Promise<Complaint[]> {
