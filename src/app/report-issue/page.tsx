@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUser, useFirestore, useFirebaseApp } from '@/firebase';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
@@ -11,7 +11,6 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import type { Complaint } from '@/types';
 import { addComplaint } from '@/services/complaint-service';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Upload } from 'lucide-react';
@@ -19,16 +18,18 @@ import Image from 'next/image';
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import LocationSearch from '@/components/map/LocationSearch';
 
-
 const formSchema = z.object({
   title: z.string().min(5, 'Title must be at least 5 characters.'),
   description: z.string().min(20, 'Description must be at least 20 characters.'),
   location: z.object({
     lat: z.number(),
     lng: z.number(),
-  }),
+  }).refine(val => val.lat !== 0 && val.lng !== 0, { message: 'Please select a location on the map.' }),
   image: z.instanceof(File).refine(file => file.size > 0, 'Image is required.'),
 });
+
+type FormValues = z.infer<typeof formSchema>;
+
 
 export default function ReportIssuePage() {
   const { user, isUserLoading } = useUser();
@@ -38,9 +39,9 @@ export default function ReportIssuePage() {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const firestore = useFirestore();
   const firebaseApp = useFirebaseApp();
-  const storage = getStorage(firebaseApp);
+  const storage = firebaseApp ? getStorage(firebaseApp) : null;
 
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       title: '',
@@ -55,21 +56,18 @@ export default function ReportIssuePage() {
     }
   }, [user, isUserLoading, router]);
 
-  const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    if (!user) {
-      toast({ variant: 'destructive', title: 'Not authenticated' });
+  const onSubmit = async (values: FormValues) => {
+    if (!user || !firestore || !storage) {
+      toast({ variant: 'destructive', title: 'Not authenticated or services unavailable' });
       return;
     }
     setIsSubmitting(true);
     try {
-      let imageUrl = '';
-      if (values.image) {
-        const imageRef = ref(storage, `complaints/${user.uid}/${Date.now()}_${values.image.name}`);
-        await uploadBytes(imageRef, values.image);
-        imageUrl = await getDownloadURL(imageRef);
-      }
+      const imageRef = ref(storage, `complaints/${user.uid}/${Date.now()}_${values.image.name}`);
+      await uploadBytes(imageRef, values.image);
+      const imageUrl = await getDownloadURL(imageRef);
 
-      const newComplaintData: Omit<Complaint, 'id' | 'createdAt' | 'updatedAt' | 'status'> = {
+      const newComplaintData = {
         userId: user.uid,
         title: values.title,
         description: values.description,
@@ -130,7 +128,7 @@ export default function ReportIssuePage() {
                   </FormItem>
                 )}
               />
-              <Controller
+              <FormField
                 control={form.control}
                 name="image"
                 render={({ field: { onChange, value, ...rest } }) => (

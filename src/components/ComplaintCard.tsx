@@ -3,11 +3,9 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Badge } from '@/components/ui/badge';
 import type { Complaint } from '@/types';
 import { formatDistanceToNow } from 'date-fns';
-import { MapPin } from 'lucide-react';
+import { User as UserIcon } from 'lucide-react';
+import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 
-interface ComplaintCardProps {
-  complaint: Complaint;
-}
 
 const statusColors: { [key in Complaint['status']]: string } = {
   Pending: "bg-yellow-500",
@@ -15,16 +13,12 @@ const statusColors: { [key in Complaint['status']]: string } = {
   Resolved: "bg-green-500",
 };
 
-const statusVariants: { [key in Complaint['status']]: "default" | "secondary" | "destructive" | "outline" } = {
-  Pending: "secondary",
-  "In Progress": "default",
-  Resolved: "outline",
-}
+export default function ComplaintCard({ complaint }: { complaint: Complaint }) {
+  const updatedAt = complaint.updatedAt ? new Date(complaint.updatedAt) : new Date();
 
-export default function ComplaintCard({ complaint }: ComplaintCardProps) {
   return (
     <Card className="flex flex-col h-full shadow-md hover:shadow-lg transition-shadow duration-300">
-      <CardHeader>
+      <CardHeader className='pb-3'>
         <div className="relative h-48 w-full mb-4">
           <Image
             src={complaint.imageUrl}
@@ -33,19 +27,15 @@ export default function ComplaintCard({ complaint }: ComplaintCardProps) {
             fill
             className="rounded-md object-cover"
           />
-           <Badge 
+           <Badge
               className={`absolute top-2 right-2 border-none ${complaint.status === 'Resolved' ? 'bg-green-600 text-white' : complaint.status === 'In Progress' ? 'bg-primary text-primary-foreground' : 'bg-amber-500 text-white'}`}
             >
               {complaint.status}
             </Badge>
         </div>
-        <CardTitle className="text-xl">{complaint.title}</CardTitle>
-        <CardDescription className="flex items-center text-sm">
-          <MapPin className="h-4 w-4 mr-1" />
-          Location Reported
-        </CardDescription>
+        <CardTitle className="text-xl line-clamp-2">{complaint.title}</CardTitle>
       </CardHeader>
-      <CardContent className="flex-grow">
+      <CardContent className="flex-grow pb-4">
         <p className="text-muted-foreground line-clamp-3">{complaint.description}</p>
         {complaint.status === 'Resolved' && complaint.resolutionNotes && (
           <div className="mt-4 p-3 bg-green-50 rounded-md border-l-4 border-green-500">
@@ -54,9 +44,18 @@ export default function ComplaintCard({ complaint }: ComplaintCardProps) {
           </div>
         )}
       </CardContent>
-      <CardFooter className="text-xs text-muted-foreground">
+      <CardFooter className="text-xs text-muted-foreground justify-between items-center">
+         <div className='flex items-center gap-2'>
+            <Avatar className="h-6 w-6">
+              <AvatarImage src={complaint.user?.photoURL ?? ''} />
+              <AvatarFallback>
+                <UserIcon className="h-4 w-4" />
+              </AvatarFallback>
+            </Avatar>
+            <span className='font-medium'>{complaint.user?.displayName ?? 'Anonymous'}</span>
+        </div>
         <p>
-          Last updated {formatDistanceToNow(new Date(complaint.updatedAt), { addSuffix: true })}
+          {formatDistanceToNow(updatedAt, { addSuffix: true })}
         </p>
       </CardFooter>
     </Card>

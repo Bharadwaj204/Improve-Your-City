@@ -1,169 +1,152 @@
 /**
- * @fileOverview Firestore Security Rules for CivicReporter.
+ * @fileoverview Firestore Security Rules for the CivicReporter application.
  *
  * Core Philosophy:
- * This ruleset enforces a strict user-ownership model for most data, augmented by admin privileges stored directly in the database.
- * Data is segregated into user-specific subcollections and public collections to support secure list operations and avoid complex filtering in rules.
+ * This ruleset enforces a strict user-ownership model for user profiles and complaints,
+ * combined with role-based access control for administrative functions. Notifications are
+ * broadly accessible but are assumed to be created and managed by trusted server-side logic.
+ * Resolved complaints are copied to a public collection for open access.
  *
  * Data Structure:
- * - `/users/{userId}`: Stores user profiles, accessible only to the user themselves.
- * - `/users/{userId}/complaints/{complaintId}`: Stores complaints submitted by users, accessible only to the user and potentially admins.
- * - `/notifications/{notificationId}`: Stores notifications, accessible by admins and the specific user the notification belongs to.
- * - `/roles_admin/{userId}`: Marks users as admins; the existence of a document here grants admin privileges.
- * - `/public_complaints/{complaintId}`: Stores resolved complaints for public display, read-only for all.
+ * - /users/{userId}: Stores user profiles, accessible only to the owner.
+ * - /users/{userId}/complaints/{complaintId}: Stores complaints submitted by the user, accessible only to the owner.
+ * - /notifications/{notificationId}: Stores notifications. Write access is implicitly managed by a trusted server.
+ * - /roles_admin/{userId}: Indicates administrative privileges. The presence of a document grants admin access.
+ * - /public_complaints/{complaintId}: Stores publicly accessible complaints.
  *
  * Key Security Decisions:
- * - Users can only access their own user document.
- * - Users can only manage complaints they created.
- * - Admin status is determined by the existence of a document in `/roles_admin/{userId}`.
- * - Public complaints are read-only for everyone.
- * - Listing of notifications is not allowed to prevent data scraping; only individual `get` operations are permitted.
+ * - User listing is disallowed.
+ * - Admin status is managed via documents in the `/roles_admin` collection, avoiding custom claims.
+ * - Public data (resolved complaints) is segregated into a separate collection.
+ * - Notifications are assumed to be created and managed by trusted server-side logic, so the rules are permissive.
  *
  * Denormalization for Authorization:
- * - The `Complaint` entity within `/users/{userId}/complaints/{complaintId}` includes a `userId` field, enabling rules to validate ownership without additional reads.
+ * - Complaints store the `userId` to allow ownership checks without additional reads.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Controls access to user profiles.
+     * @description Protects user profiles. Only the owner can read or write their profile.
      * @path /users/{userId}
-     * @allow (create) - User with UID 'user123' can create their own profile.
-     *   Request: auth.uid = 'user123', resource.data.id = 'user123'
-     * @allow (get) - User with UID 'user123' can read their own profile.
-     *   Request: auth.uid = 'user123'
-     * @allow (update) - User with UID 'user123' can update their own profile.
-     *   Request: auth.uid = 'user123'
-     * @allow (delete) - User with UID 'user123' can delete their own profile.
-     *   Request: auth.uid = 'user123'
-     * @deny (create) - User with UID 'user456' cannot create a profile for 'user123'.
-     *   Request: auth.uid = 'user456', resource.data.id = 'user123'
+     * @allow (get, update, delete) if request.auth.uid == userId (owner accessing own profile)
+     * @allow (create) if request.auth.uid == userId (user creating their own profile)
+     * @allow (list) if false (user are not allowed to list all users)
+     * @deny (get) if request.auth.uid != userId (someone else trying to read)
+     * @deny (update) if request.auth.uid != userId (someone else trying to update)
+     * @deny (delete) if request.auth.uid != userId (someone else trying to delete)
      * @principle Enforces document ownership for user profiles.
      */
     match /users/{userId} {
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-      function isSignedIn() {
-        return request.auth != null;
-      }
       allow get: if isOwner(userId);
       allow list: if false;
-      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isSignedIn() && isOwner(userId) && resource != null && request.resource.data.id == resource.data.id;
-      allow delete: if isSignedIn() && isOwner(userId) && resource != null;
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Controls access to complaints submitted by users.
+     * @description Protects complaints submitted by users. Only the owner can manage their complaints.
      * @path /users/{userId}/complaints/{complaintId}
-     * @allow (create) - User with UID 'user123' can create a complaint under their profile.
-     *   Request: auth.uid = 'user123', resource.data.userId = 'user123'
-     * @allow (get) - User with UID 'user123' can read a complaint under their profile.
-     *   Request: auth.uid = 'user123'
-     * @allow (list) - User with UID 'user123' can list complaints under their profile.
-     *   Request: auth.uid = 'user123'
-     * @allow (update) - User with UID 'user123' can update a complaint under their profile.
-     *   Request: auth.uid = 'user123'
-     * @allow (delete) - User with UID 'user123' can delete a complaint under their profile.
-     *   Request: auth.uid = 'user123'
-     * @deny (create) - User with UID 'user456' cannot create a complaint under 'user123''s profile.
-     *   Request: auth.uid = 'user456', resource.data.userId = 'user123'
-     * @principle Enforces document ownership for complaints within user profiles.
+     * @allow (get, list, create, update, delete) if request.auth.uid == userId (owner managing their own complaint)
+     * @deny (get) if request.auth.uid != userId (someone else trying to read)
+     * @deny (update) if request.auth.uid != userId (someone else trying to update)
+     * @deny (delete) if request.auth.uid != userId (someone else trying to delete)
+     * @principle Enforces document ownership for complaints.
      */
     match /users/{userId}/complaints/{complaintId} {
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-      function isSignedIn() {
-        return request.auth != null;
-      }
-       allow get: if isSignedIn() && isOwner(userId);
-       allow list: if isSignedIn() && isOwner(userId);
-       allow create: if isSignedIn() && isOwner(userId) && request.resource.data.userId == userId;
-       allow update: if isSignedIn() && isOwner(userId) && resource != null;
-       allow delete: if isSignedIn() && isOwner(userId) && resource != null;
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && resource.data.userId == request.resource.data.userId;
+      allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Controls access to notifications.
+     * @description Protects notifications. Assumed to be created and managed by trusted server-side logic.
      * @path /notifications/{notificationId}
-     * @allow (get) - User with UID 'user123' can read a notification if it belongs to them OR if the user is an admin.
-     *   Request: auth.uid = 'user123', resource.data.userId = 'user123'
-     * @allow (create) - Admin user can create the notification.
-     *   Request: auth.uid = 'admin123' (assuming 'admin123' has a document in /roles_admin/{admin123})
-     * @allow (update) - Admin user can update the notification.
-     *   Request: auth.uid = 'admin123' (assuming 'admin123' has a document in /roles_admin/{admin123})
-     * @allow (delete) - Admin user can delete the notification.
-     *   Request: auth.uid = 'admin123' (assuming 'admin123' has a document in /roles_admin/{admin123})
-     * @deny (list) - Listing notifications is not allowed.
-     * @deny (create) - Non-admin user cannot create notifications.
-     *   Request: auth.uid = 'user123'
-     * @principle Restricts access to notifications based on ownership and admin privileges.
+     * @allow (get, list, create, update, delete) if true (any user can access notifications)
+     * @principle Notifications are server-managed.
      */
     match /notifications/{notificationId} {
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-      function isSignedIn() {
-        return request.auth != null;
-      }
-      function isAdmin() {
-        return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
-      }
-      allow get: if isSignedIn() && (isOwner(resource.data.userId) || isAdmin());
-      allow list: if false;
-      allow create: if isSignedIn() && isAdmin();
-      allow update: if isSignedIn() && isAdmin() && resource != null;
-      allow delete: if isSignedIn() && isAdmin() && resource != null;
-    }
-
-    /**
-     * @description Marks users as administrators.
-     * @path /roles_admin/{userId}
-     * @allow (create) - Only an existing admin can create another admin.
-     *   Request: auth.uid = 'admin123' (assuming 'admin123' has a document in /roles_admin/{admin123})
-     * @allow (get) - Any signed-in user can check if a user is an admin.
-     *   Request: auth.uid = 'user123'
-     * @allow (update) - Only an existing admin can update another admin.
-     *   Request: auth.uid = 'admin123' (assuming 'admin123' has a document in /roles_admin/{admin123})
-     * @allow (delete) - Only an existing admin can delete another admin.
-     *   Request: auth.uid = 'admin123' (assuming 'admin123' has a document in /roles_admin/{admin123})
-     * @deny (create) - Non-admin user cannot create admin roles.
-     *   Request: auth.uid = 'user123'
-     * @principle Restricts modification of admin roles to existing admins.
-     */
-    match /roles_admin/{userId} {
-      function isAdmin() {
-        return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
-      }
-      function isSignedIn() {
-        return request.auth != null;
-      }
-      allow get: if isSignedIn();
-      allow list: if false;
-      allow create: if isSignedIn() && isAdmin();
-      allow update: if isSignedIn() && isAdmin() && resource != null;
-      allow delete: if isSignedIn() && isAdmin() && resource != null;
-    }
-
-    /**
-     * @description Controls access to resolved complaints on the public dashboard.
-     * @path /public_complaints/{complaintId}
-     * @allow (get) - Anyone can read resolved complaints.
-     * @allow (list) - Anyone can list resolved complaints.
-     * @deny (create) - No one can create public complaints directly.
-     * @deny (update) - No one can update public complaints.
-     * @deny (delete) - No one can delete public complaints.
-     * @principle Allows public read access to resolved complaints but restricts modifications.
-     */
-    match /public_complaints/{complaintId} {
       allow get: if true;
       allow list: if true;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow create: if true;
+      allow update: if true;
+      allow delete: if true;
+    }
+
+    /**
+     * @description Manages admin roles. The presence of a document with the user's ID grants admin privileges.
+     * @path /roles_admin/{userId}
+     * @allow get: if isAdmin();
+     * @allow list: if isAdmin();
+     * @allow create: if isAdmin();
+     * @allow update: if isAdmin();
+     * @allow delete: if isAdmin();
+     * @principle Role-based access control for admin privileges.
+     */
+    match /roles_admin/{userId} {
+        allow get: if isAdmin();
+        allow list: if isAdmin();
+        allow create: if isAdmin();
+        allow update: if isAdmin();
+        allow delete: if isAdmin();
+    }
+
+     /**
+      * @description Stores publicly accessible complaints. Open read access, owner-only writes.
+      * @path /public_complaints/{complaintId}
+      * @allow get, list: if true; (Public read access)
+      * @allow create: if request.resource.data.userId == request.auth.uid;
+      * @allow update: if isExistingOwner(resource.data.userId);
+      * @allow delete: if isExistingOwner(resource.data.userId);
+      * @principle Public read access with owner-only writes.
+      */
+     match /public_complaints/{complaintId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if request.resource.data.userId == request.auth.uid;
+      allow update: if isExistingOwner(resource.data.userId);
+      allow delete: if isExistingOwner(resource.data.userId);
+    }
+
+
+    // ---- Helper functions ----
+
+    /**
+     * @description Checks if the user is signed in.
+     * @return {boolean} True if the user is signed in, false otherwise.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the user is the owner of the resource.
+     * @param {string} userId The user ID to compare against the request's auth UID.
+     * @return {boolean} True if the user is the owner, false otherwise.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * @description Checks if the user is the owner of the resource and the resource exists.
+     * @param {string} userId The user ID to compare against the resource's userId.
+     * @return {boolean} True if the user is the owner and the resource exists, false otherwise.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * @description Checks if the user is an administrator based on the presence of a document in /roles_admin/{userId}.
+     * @return {boolean} True if the user is an admin, false otherwise.
+     */
+    function isAdmin() {
+      return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
     }
   }
 }

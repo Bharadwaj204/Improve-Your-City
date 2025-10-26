@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import type { Complaint } from '@/types';
@@ -8,7 +8,7 @@ import ComplaintCard from '@/components/ComplaintCard';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
-import { collection, query, where } from 'firebase/firestore';
+import { collection, query, where, orderBy } from 'firebase/firestore';
 
 const DashboardSkeleton = () => (
   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -32,7 +32,7 @@ export default function DashboardPage() {
 
   const complaintsQuery = useMemoFirebase(() => {
     if (!firestore || !user?.uid) return null;
-    return query(collection(firestore, 'public_complaints'), where('userId', '==', user.uid));
+    return query(collection(firestore, 'public_complaints'), where('userId', '==', user.uid), orderBy('createdAt', 'desc'));
   }, [firestore, user?.uid]);
 
   const { data: complaints, isLoading: complaintsLoading } = useCollection<Complaint>(complaintsQuery);

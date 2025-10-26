@@ -26,3 +26,5 @@ export type Complaint = {
     photoURL: string | null;
   }
 };
+
+export type NewComplaint = Omit<Complaint, 'id' | 'createdAt' | 'updatedAt' | 'status'>;

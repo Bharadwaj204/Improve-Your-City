@@ -1,4 +1,4 @@
-import type { Complaint } from '@/types';
+import type { Complaint, NewComplaint } from '@/types';
 import { 
   collection,
   query,
@@ -28,7 +28,7 @@ export async function findComplaintById(firestore: Firestore, id: string): Promi
   return undefined;
 }
 
-export async function addComplaint(firestore: Firestore, complaintData: Omit<Complaint, 'id' | 'createdAt' | 'updatedAt' | 'status'>): Promise<string> {
+export async function addComplaint(firestore: Firestore, complaintData: NewComplaint): Promise<string> {
   if (!firestore) {
     throw new Error("Firestore is not initialized");
   }
@@ -36,7 +36,7 @@ export async function addComplaint(firestore: Firestore, complaintData: Omit<Com
     ...complaintData,
     createdAt: Timestamp.now(),
     updatedAt: Timestamp.now(),
-    status: 'Pending',
+    status: 'Pending' as const,
   };
   const docRef = await addDoc(collection(firestore, 'public_complaints'), newComplaint);
   return docRef.id;
@@ -52,14 +52,14 @@ export async function updateComplaintStatus(firestore: Firestore, id: string, st
         status,
         updatedAt: Timestamp.now(),
     };
-    if (resolutionNotes) {
+    if (status === 'Resolved' && resolutionNotes) {
         updateData.resolutionNotes = resolutionNotes;
     }
     await updateDoc(docRef, updateData);
 }
 
 export async function getResolvedComplaints(firestore: Firestore): Promise<Complaint[]> {
-  const q = query(collection(firestore, 'public_complaints'), where('status', '==', 'Resolved'));
+  const q = query(collection(firestore, 'public_complaints'), where('status', '==', 'Resolved'), orderBy('createdAt', 'desc'));
   const querySnapshot = await getDocs(q);
   const complaints: Complaint[] = [];
   querySnapshot.forEach((doc) => {
