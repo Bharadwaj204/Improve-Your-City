@@ -7,7 +7,7 @@ export const sampleComplaints: Complaint[] = [
     title: 'Massive Pothole on Elm Street',
     description: 'A deep and dangerous pothole has formed in the middle of Elm Street, right by the intersection with Oak Ave. It has already caused a flat tire for one resident.',
     location: { lat: 40.7128, lng: -74.0060 }, // NYC
-    imageUrl: 'https://images.unsplash.com/photo-1515224524259-380b3075a34f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxwb3Rob2xlfGVufDB8fHx8MTc2MTMxMTE1NHww&ixlib=rb-4.1.0&q=80&w=1080',
+    imageUrl: 'https://images.unsplash.com/photo-1542018826-6add65a43588?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxwb3Rob2xlfGVufDB8fHx8MTc2MTMxMTE1NHww&ixlib=rb-4.1.0&q=80&w=1080',
     imageHint: 'pothole road',
     status: 'Resolved',
     createdAt: '2023-10-26T10:00:00Z',
@@ -24,7 +24,7 @@ export const sampleComplaints: Complaint[] = [
     title: 'Overflowing Bins at City Park',
     description: 'The garbage and recycling bins at the main entrance of City Park have been overflowing for days. It\'s creating a mess and attracting pests.',
     location: { lat: 34.0522, lng: -118.2437 }, // Los Angeles
-    imageUrl: 'https://images.unsplash.com/photo-1579348348427-c18747c34a26?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxvdmVyZmxvd2luZyUyMGdhcmJhZ2V8ZW58MHx8fHwxNzYxMzExMTU0fDA&ixlib=rb-4.1.0&q=80&w=1080',
+    imageUrl: 'https://images.unsplash.com/photo-1618375468128-d775313a27a0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxvdmVyZmxvd2luZyUyMGdhcmJhZ2V8ZW58MHx8fHwxNzYxMzExMTU0fDA&ixlib=rb-4.1.0&q=80&w=1080',
     imageHint: 'overflowing garbage',
     status: 'Resolved',
     createdAt: '2023-10-25T09:00:00Z',
@@ -41,7 +41,7 @@ export const sampleComplaints: Complaint[] = [
     title: 'Streetlight Out on 5th and Main',
     description: 'The streetlight on the corner of 5th Avenue and Main Street is completely out, making the crosswalk very dark and unsafe at night.',
     location: { lat: 41.8781, lng: -87.6298 }, // Chicago
-    imageUrl: 'https://images.unsplash.com/photo-1588085422891-d4103859de5b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxicm9rZW4lMjBzdHJlZXRsaWdodHxlbnwwfHx8fDE3NjEyMjQwMTN8MA&ixlib=rb-4.1.0&q=80&w=1080',
+    imageUrl: 'https://images.unsplash.com/photo-1603953536836-41a3136b668d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxicm9rZW4lMjBzdHJlZXRsaWdodHxlbnwwfHx8fDE3NjEyMjQwMTN8MA&ixlib=rb-4.1.0&q=80&w=1080',
     imageHint: 'broken streetlight',
     status: 'Resolved',
     createdAt: '2023-10-24T22:00:00Z',
@@ -58,7 +58,7 @@ export const sampleComplaints: Complaint[] = [
     title: 'Graffiti on Community Center Wall',
     description: 'A large amount of graffiti was spray-painted on the north wall of the Southside Community Center.',
     location: { lat: 29.7604, lng: -95.3698 }, // Houston
-    imageUrl: 'https://images.unsplash.com/photo-1548545335-a1a7f0e3952f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxncmFmZml0aSUyMG9uJTIwd2FsbHxlbnwwfHx8fDE3NjEzMTExNTR8MA&ixlib=rb-4.1.0&q=80&w=1080',
+    imageUrl: 'https://images.unsplash.com/photo-1610971590425-9d5a639b9b0a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxncmFmZml0aSUyMG9uJTIwd2FsbHxlbnwwfHx8fDE3NjEzMTExNTR8MA&ixlib=rb-4.1.0&q=80&w=1080',
     imageHint: 'graffiti wall',
     status: 'Resolved',
     createdAt: '2023-10-23T15:00:00Z',

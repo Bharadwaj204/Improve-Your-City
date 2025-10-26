@@ -3,25 +3,25 @@
     {
       "id": "hero-cityscape",
       "description": "A modern cityscape at dusk, representing an improved city.",
-      "imageUrl": "https://images.unsplash.com/photo-1601771762367-e1d6208ffada?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxjaXR5JTIwZHVza3xlbnwwfHx8fDE3NjEyODU5ODh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1502920514358-9ea675489c85?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxjaXR5JTIwZHVza3xlbnwwfHx8fDE3NjEyODU5ODh8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "city dusk"
     },
     {
       "id": "feature-report",
       "description": "A person using a smartphone to report an issue.",
-      "imageUrl": "https://images.unsplash.com/photo-1584012123175-57cb844ff01a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxwaG9uZSUyMHJlcG9ydHxlbnwwfHx8fDE3NjEyNDk3Mzh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxwaG9uZSUyMHJlcG9ydHxlbnwwfHx8fDE3NjEyNDk3Mzh8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "phone report"
     },
     {
       "id": "feature-track",
       "description": "A dashboard interface showing status tracking.",
-      "imageUrl": "https://images.unsplash.com/photo-1748609160056-7b95f30041f0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxkYXNoYm9hcmQlMjBjaGFydHxlbnwwfHx8fDE3NjEyMzYyODJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxkYXNoYm9hcmQlMjBjaGFydHxlbnwwfHx8fDE3NjEyMzYyODJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "dashboard chart"
     },
     {
       "id": "feature-resolved",
       "description": "A clean street with a thumbs-up icon overlay.",
-      "imageUrl": "https://images.unsplash.com/photo-1569080971506-a6fb4e6aab81?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxjbGVhbiUyMHN0cmVldHxlbnwwfHx8fDE3NjEzMTExNTR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1549887552-cb10756da91a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxjbGVhbiUyMHN0cmVldHxlbnwwfHx8fDE3NjEzMTExNTR8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "clean street"
     },
     {
@@ -39,13 +39,13 @@
     {
       "id": "complaint-streetlight",
       "description": "A working streetlight at night.",
-      "imageUrl": "https://images.unsplash.com/photo-1626006846694-f0852fa032f1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxzdHJlZXQlMjBsaWdodHxlbnwwfHx8fDE3NjEyMjQwMTN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1579332642643-c23a54a43a7a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxzdHJlZXQlMjBsaWdodHxlbnwwfHx8fDE3NjEyMjQwMTN8MA&ixlibrb-4.1.0&q=80&w=1080",
       "imageHint": "street light"
     },
     {
       "id": "complaint-graffiti",
       "description": "A clean wall after graffiti removal.",
-      "imageUrl": "https://images.unsplash.com/photo-1709324492299-f1d1f7f8f56d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxjbGVhbiUyMHdhbGx8ZW58MHx8fHwxNzYxMzExMTU0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1541701494587-cb58502866ab?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxjbGVhbiUyMHdhbGx8ZW58MHx8fHwxNzYxMzExMTU0fDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "clean wall"
     }
   ]
