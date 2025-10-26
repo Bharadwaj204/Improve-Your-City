@@ -11,13 +11,13 @@ interface ResolvedComplaintsSectionProps {
 }
 
 const ResolvedComplaintsSkeleton = () => (
-  <div className="flex space-x-4">
+  <div className="flex space-x-8">
       {[...Array(3)].map((_, i) => (
-        <div key={i} className="flex flex-col space-y-3 md:basis-1/2 lg:basis-1/3 p-1">
-          <Skeleton className="h-[200px] w-full rounded-xl" />
-          <div className="space-y-2">
-            <Skeleton className="h-4 w-3/4" />
-            <Skeleton className="h-4 w-1/2" />
+        <div key={i} className="flex flex-col space-y-3 md:basis-1/2 lg:basis-1/3 p-1 shrink-0 w-full">
+          <Skeleton className="h-[224px] w-full rounded-xl" />
+          <div className="space-y-4 pt-2">
+            <Skeleton className="h-5 w-3/4" />
+            <Skeleton className="h-5 w-1/2" />
           </div>
         </div>
       ))}
@@ -26,17 +26,19 @@ const ResolvedComplaintsSkeleton = () => (
 
 export default function ResolvedComplaintsSection({ complaints, isLoading }: ResolvedComplaintsSectionProps) {
   return (
-    <section id="resolved-complaints" className="py-16 sm:py-24 bg-card">
+    <section id="resolved-complaints" className="py-16 sm:py-24 bg-card/50 border-y border-white/10">
       <div className="container mx-auto">
         <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold">Success Stories</h2>
+          <h2 className="text-3xl md:text-4xl font-bold tracking-tight">Success Stories</h2>
           <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
             See the impact of community action. Here are some of the recent issues resolved.
           </p>
         </div>
         
         {isLoading ? (
-          <ResolvedComplaintsSkeleton />
+          <div className="overflow-hidden">
+            <ResolvedComplaintsSkeleton />
+          </div>
         ) : complaints.length > 0 ? (
           <Carousel
             opts={{
@@ -54,11 +56,11 @@ export default function ResolvedComplaintsSection({ complaints, isLoading }: Res
                 </CarouselItem>
               ))}
             </CarouselContent>
-            <CarouselPrevious />
-            <CarouselNext />
+            <CarouselPrevious className="ml-12" />
+            <CarouselNext className="mr-12" />
           </Carousel>
         ) : (
-          <div className="text-center text-muted-foreground">
+          <div className="text-center text-muted-foreground py-16 border-2 border-dashed border-white/10 rounded-xl">
             No resolved complaints to display yet.
           </div>
         )}

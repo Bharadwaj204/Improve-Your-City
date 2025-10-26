@@ -6,6 +6,7 @@ import { getResolvedComplaints } from '@/services/complaint-service';
 import { useFirestore } from '@/firebase';
 import { useEffect, useState } from 'react';
 import type { Complaint } from '@/types';
+import { sampleComplaints } from '@/lib/sample-data';
 
 export default function Home() {
   const firestore = useFirestore();
@@ -15,9 +16,18 @@ export default function Home() {
   useEffect(() => {
     if (firestore) {
       getResolvedComplaints(firestore).then(complaints => {
-        setResolvedComplaints(complaints);
+        // If there are no complaints from the database, use sample data for demo purposes.
+        if(complaints.length === 0) {
+          setResolvedComplaints(sampleComplaints.filter(c => c.status === 'Resolved'));
+        } else {
+          setResolvedComplaints(complaints);
+        }
         setLoading(false);
       });
+    } else {
+        // Fallback to sample data if firestore is not available
+        setResolvedComplaints(sampleComplaints.filter(c => c.status === 'Resolved'));
+        setLoading(false);
     }
   }, [firestore]);
 
