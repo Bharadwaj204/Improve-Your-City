@@ -1,4 +1,4 @@
-# Firebase Studio
+# Improve-Your-City
 
 This is a NextJS starter in Firebase Studio.
 
