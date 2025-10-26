@@ -9,7 +9,7 @@ import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { Complaint } from '@/types';
 import { addComplaint } from '@/services/complaint-service';
@@ -27,7 +27,7 @@ const formSchema = z.object({
     lat: z.number(),
     lng: z.number(),
   }),
-  image: z.any().refine(file => file instanceof File, 'Image is required.'),
+  image: z.instanceof(File).refine(file => file.size > 0, 'Image is required.'),
 });
 
 export default function ReportIssuePage() {
