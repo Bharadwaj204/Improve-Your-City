@@ -11,6 +11,9 @@ import { ThemeProvider } from '@/components/providers/theme-provider';
 export const metadata: Metadata = {
   title: 'CivicReporter',
   description: 'Report and track civic issues in your city.',
+  icons: {
+    icon: '/favicon.ico',
+  },
 };
 
 export default function RootLayout({
