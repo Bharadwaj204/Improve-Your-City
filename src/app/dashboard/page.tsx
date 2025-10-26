@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import type { Complaint } from '@/types';
@@ -8,7 +8,7 @@ import ComplaintCard from '@/components/ComplaintCard';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
-import { collection, query, where, orderBy } from 'firebase/firestore';
+import { collection, query, orderBy } from 'firebase/firestore';
 
 const DashboardSkeleton = () => (
   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -30,12 +30,18 @@ export default function DashboardPage() {
   const router = useRouter();
   const firestore = useFirestore();
 
+  // Fetch all complaints and filter on the client
   const complaintsQuery = useMemoFirebase(() => {
-    if (!firestore || !user?.uid) return null;
-    return query(collection(firestore, 'public_complaints'), where('userId', '==', user.uid), orderBy('createdAt', 'desc'));
-  }, [firestore, user?.uid]);
+    if (!firestore) return null;
+    return query(collection(firestore, 'public_complaints'), orderBy('createdAt', 'desc'));
+  }, [firestore]);
 
-  const { data: complaints, isLoading: complaintsLoading } = useCollection<Complaint>(complaintsQuery);
+  const { data: allComplaints, isLoading: complaintsLoading } = useCollection<Complaint>(complaintsQuery);
+
+  const userComplaints = useMemo(() => {
+    if (!allComplaints || !user) return [];
+    return allComplaints.filter(complaint => complaint.userId === user.uid);
+  }, [allComplaints, user]);
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -68,9 +74,9 @@ export default function DashboardPage() {
 
       {loading ? (
         <DashboardSkeleton />
-      ) : complaints && complaints.length > 0 ? (
+      ) : userComplaints && userComplaints.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {complaints.map(complaint => (
+          {userComplaints.map(complaint => (
             <ComplaintCard key={complaint.id} complaint={complaint} />
           ))}
         </div>

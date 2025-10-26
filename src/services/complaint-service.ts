@@ -59,17 +59,21 @@ export async function updateComplaintStatus(firestore: Firestore, id: string, st
 }
 
 export async function getResolvedComplaints(firestore: Firestore): Promise<Complaint[]> {
-  const q = query(collection(firestore, 'public_complaints'), where('status', '==', 'Resolved'), orderBy('createdAt', 'desc'));
+  // Query only by createdAt to avoid needing a composite index. Filtering is done client-side.
+  const q = query(collection(firestore, 'public_complaints'), orderBy('createdAt', 'desc'));
   const querySnapshot = await getDocs(q);
   const complaints: Complaint[] = [];
   querySnapshot.forEach((doc) => {
     const data = doc.data();
-    complaints.push({
-      ...data,
-      id: doc.id,
-      createdAt: (data.createdAt as Timestamp).toDate().toISOString(),
-      updatedAt: (data.updatedAt as Timestamp).toDate().toISOString(),
-    } as Complaint);
+    // Client-side filtering
+    if (data.status === 'Resolved') {
+      complaints.push({
+        ...data,
+        id: doc.id,
+        createdAt: (data.createdAt as Timestamp).toDate().toISOString(),
+        updatedAt: (data.updatedAt as Timestamp).toDate().toISOString(),
+      } as Complaint);
+    }
   });
   return complaints;
 }
