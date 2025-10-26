@@ -9,15 +9,15 @@ import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import MapPicker from '@/components/map/MapPicker';
 import type { Complaint } from '@/types';
 import { addComplaint } from '@/services/complaint-service';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Upload } from 'lucide-react';
 import Image from 'next/image';
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import LocationSearch from '@/components/map/LocationSearch';
 
 
 const formSchema = z.object({
@@ -165,14 +165,11 @@ export default function ReportIssuePage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Location</FormLabel>
-                    <FormDescription>Click on the map to set the issue location.</FormDescription>
                     <FormControl>
-                      <div className="h-[400px] w-full rounded-md overflow-hidden border">
-                        <MapPicker
-                          center={field.value}
-                          onLocationChange={(loc) => form.setValue('location', loc)}
-                        />
-                      </div>
+                      <LocationSearch
+                        initialCenter={field.value}
+                        onLocationChange={(loc) => form.setValue('location', loc, { shouldValidate: true })}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
