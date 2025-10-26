@@ -36,7 +36,7 @@ export async function addComplaint(firestore: Firestore, complaintData: Omit<Com
     updatedAt: Timestamp.now(),
     status: 'Pending',
   };
-  const docRef = await addDocumentNonBlocking(collection(firestore, 'public_complaints'), newComplaint);
+  const docRef = await addDoc(collection(firestore, 'public_complaints'), newComplaint);
   return docRef.id;
 }
 
