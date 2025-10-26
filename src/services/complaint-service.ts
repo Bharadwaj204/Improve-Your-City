@@ -12,7 +12,7 @@ import {
   Firestore,
   orderBy,
 } from 'firebase/firestore';
-import { addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
+import { updateDocumentNonBlocking } from '@/firebase';
 
 export async function findComplaintById(firestore: Firestore, id: string): Promise<Complaint | undefined> {
   const docRef = doc(firestore, 'public_complaints', id);
@@ -30,6 +30,9 @@ export async function findComplaintById(firestore: Firestore, id: string): Promi
 }
 
 export async function addComplaint(firestore: Firestore, complaintData: Omit<Complaint, 'id' | 'createdAt' | 'updatedAt' | 'status'>): Promise<string> {
+  if (!firestore) {
+    throw new Error("Firestore is not initialized");
+  }
   const newComplaint = {
     ...complaintData,
     createdAt: Timestamp.now(),
