@@ -9,7 +9,7 @@ import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { Complaint } from '@/types';
 import { addComplaint } from '@/services/complaint-service';
@@ -84,9 +84,8 @@ export default function ReportIssuePage() {
       await addComplaint(firestore, newComplaintData);
       toast({ title: 'Success!', description: 'Your report has been submitted.' });
       router.push('/dashboard');
-    } catch (error) {
-        console.error(error);
-      toast({ variant: 'destructive', title: 'Submission Error', description: 'Could not submit your report.' });
+    } catch (error: any) {
+      toast({ variant: 'destructive', title: 'Submission Error', description: error.message || 'Could not submit your report.' });
       setIsSubmitting(false);
     }
   };
