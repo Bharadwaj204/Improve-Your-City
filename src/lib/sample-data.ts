@@ -58,7 +58,7 @@ export const sampleComplaints: Complaint[] = [
     title: 'Graffiti on Community Center Wall',
     description: 'A large amount of graffiti was spray-painted on the north wall of the Southside Community Center.',
     location: { lat: 29.7604, lng: -95.3698 }, // Houston
-    imageUrl: 'https://images.unsplash.com/photo-1610971590425-9d5a639b9b0a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxncmFmZml0aSUyMG9uJTIwd2FsbHxlbnwwfHx8fDE3NjEzMTExNTR8MA&ixlib=rb-4.1.0&q=80&w=1080',
+    imageUrl: 'https://images.unsplash.com/photo-1610971590425-9d5a639b9b0a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxncmFmZml0aSUyMG9uJTIwd2FsbHxlbnwwfHx8fDE3NjEzMTExNTR8MA&ixlib-rb-4.1.0&q=80&w=1080',
     imageHint: 'graffiti wall',
     status: 'Resolved',
     createdAt: '2023-10-23T15:00:00Z',
