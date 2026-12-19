@@ -101,3 +101,7 @@ This will start the local server for your Genkit flows, allowing the frontend to
 ---
 
 This updated `README.md` is now ready for your GitHub repository!
+
+## Full-stack edition
+
+The separately developed full-stack implementation is available under [`fullstack/`](fullstack/). It includes the backend and frontend source, dependency manifests, and project setup documentation. Configure environment variables privately before running or deploying that edition. Existing root-level application instructions remain valid.
